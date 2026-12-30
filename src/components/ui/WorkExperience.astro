@@ -1,5 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import Disclosure from '@/components/ui/Disclosure.astro';
+import { formatMonth } from '@/lib/utils';
 
 interface Props {
   entry: CollectionEntry<'jobs'>;
@@ -7,52 +9,96 @@ interface Props {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const { title, start, end, highlight, recognition, award } = entry.data;
 
 const images = entry.data.images
   ? entry.data.images.map((img) => ({
       src: img.src,
-      alt: entry.data.title,
+      alt: title,
     }))
   : [];
 ---
 
-<li class="py-0.5">
-  <div class="flex gap-5">
-    <div class="relative min-w-28 shrink-0">
-      <span class="text-muted-foreground text-sm"
-        >{entry.data.from} - {entry.data.to ?? 'Present'}</span
-      >
-    </div>
-    <div class="flex flex-col gap-3">
-      <div class="flex flex-col">
-        <span class="text-headings font-medium">{entry.data.title}</span>
-        <span class="text-foreground text-sm">{entry.data.company}</span>
-      </div>
-      <div class="prose dark:prose-invert prose-sm">
-        <Content />
-      </div>
-
+<li>
+  <Disclosure>
+    <div slot="summary" class="flex flex-col gap-1">
+      <h4 class="text-headings font-medium">{title}</h4>
+      <p class="text-foreground text-sm">
+        <time datetime={start}>{formatMonth(start)}</time> to {
+          end ? <time datetime={end}>{formatMonth(end)}</time> : 'Present'
+        }
+      </p>
       {
-        images.length > 0 && (
-          <div class="flex gap-2 flex-wrap mt-2">
-            {images.map((image, idx) => (
-              <button
-                class="work-image-thumb overflow-hidden rounded-lg border border-border hover:opacity-80 transition-opacity"
-                data-images={JSON.stringify(images)}
-                data-index={idx}
+        (recognition || award) && (
+          <div class="mt-1 flex flex-wrap items-center gap-2">
+            {recognition && (
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-headings">
+              <svg
+                aria-hidden="true"
+                class="size-3.5 shrink-0 text-headings"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               >
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  class="w-20 h-20 object-cover"
-                />
-              </button>
-            ))}
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+              {recognition}
+              </span>
+            )}
+            {award && (
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-headings">
+              <svg
+                aria-hidden="true"
+                class="size-3.5 shrink-0 text-headings"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" />
+                <circle cx="12" cy="8" r="6" />
+              </svg>
+              {award}
+              </span>
+            )}
           </div>
         )
       }
+      {highlight && <p class="text-headings mt-2">{highlight}</p>}
     </div>
-  </div>
+
+    <div class="prose dark:prose-invert prose-sm max-w-none">
+      <Content />
+    </div>
+
+    {
+      images.length > 0 && (
+        <div class="work-gallery flex gap-2 flex-wrap mt-2">
+          {images.map((image, idx) => (
+            <button
+              type="button"
+              aria-label={`Open image ${idx + 1} for ${title}`}
+              class="work-image-thumb overflow-hidden rounded-lg border border-border hover:opacity-80 transition-opacity"
+              data-images={JSON.stringify(images)}
+              data-index={idx}
+            >
+              <img src={image.src} alt="" class="w-20 h-20 object-cover" />
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </Disclosure>
 </li>
 
 <script>
@@ -60,9 +106,7 @@ const images = entry.data.images
   import { createRoot } from 'react-dom/client';
   import { createElement } from 'react';
 
-  const container = document.querySelector('.flex.gap-2.flex-wrap.mt-2');
-
-  if (container) {
+  document.querySelectorAll('.work-gallery').forEach((container) => {
     const clickHandler = (event: Event) => {
       const thumb = (event.target as HTMLElement).closest('.work-image-thumb');
       if (!thumb || !container.contains(thumb)) return;
@@ -94,5 +138,5 @@ const images = entry.data.images
     };
 
     container.addEventListener('click', clickHandler);
-  }
+  });
 </script>

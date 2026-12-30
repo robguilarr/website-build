@@ -1,0 +1,31 @@
+<div class="pointer-events-none fixed inset-0 z-40 overflow-hidden" data-egg-stage aria-hidden="true"></div>
+<p class="sr-only" role="status" data-egg-status></p>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-egg-stage]')!;
+  const announcement = document.querySelector<HTMLElement>('[data-egg-status]')!;
+  let timer: number | undefined;
+  let latest = 0;
+
+  function clear() {
+    stage.replaceChildren();
+    announcement.textContent = '';
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('button[data-egg]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const request = ++latest;
+      window.clearTimeout(timer);
+      clear();
+
+      // Keep the artwork and animation code off the initial page load.
+      const { getSprite, play } = await import('./favoriteEffects');
+      const sprite = await getSprite(button.dataset.egg);
+      if (!sprite || request !== latest || !button.getClientRects().length) return;
+
+      const effect = play(sprite, button, stage);
+      announcement.textContent = effect.description;
+      timer = window.setTimeout(clear, effect.duration);
+    });
+  });
+</script>

@@ -55,9 +55,8 @@ const seoImage = generateAbsoluteUrl(image.src);
   <script is:inline>
     // Prevent FOUC by applying theme before page renders
     (function() {
-      const theme = localStorage.getItem('theme') || 
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      if (theme === 'dark') {
+      // Light by default; dark only if the visitor chose it with the toggle
+      if (localStorage.getItem('theme') === 'dark') {
         document.documentElement.classList.add('dark');
       }
     })();

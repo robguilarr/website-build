@@ -23,33 +23,32 @@ export const includeDraft = (draft: boolean) => {
 };
 
 /*
- * Generic function for sorting items with start and optional end years
- * - Items without an end year are considered ongoing and are sorted accordingly
- * - Items are sorted by end year descending, then by start year descending
- * - If end year is not present, current year is used for comparison
+ * Sorts items with YYYY-MM start and optional end months
+ * - Items without an end are ongoing and come first
+ * - Then by end month descending, then start month descending
  */
 export const sortByDateRange = <
-  T extends { data: { from: number; to?: number } },
+  T extends { data: { start: string; end?: string } },
 >(
   items: T[],
 ) => {
-  const getCurrentYear = () => new Date().getFullYear();
+  const ongoing = '9999-99';
 
-  return items.sort((current, next) => {
-    // Prioritize ongoing jobs (no 'to' field) first
-    const currentIsOngoing = current.data.to === undefined;
-    const nextIsOngoing = next.data.to === undefined;
-
-    // If one is ongoing and the other isn't, ongoing comes first
-    if (currentIsOngoing && !nextIsOngoing) return -1;
-    if (!currentIsOngoing && nextIsOngoing) return 1;
-
-    // If both are ongoing or both have end dates, sort by end year then start year
-    const currentEnd = current.data.to ?? getCurrentYear();
-    const nextEnd = next.data.to ?? getCurrentYear();
-    return nextEnd - currentEnd || next.data.from - current.data.from;
-  });
+  return items.sort(
+    (current, next) =>
+      (next.data.end ?? ongoing).localeCompare(current.data.end ?? ongoing) ||
+      next.data.start.localeCompare(current.data.start),
+  );
 };
+
+export const formatMonth = (month?: string) =>
+  month
+    ? new Intl.DateTimeFormat('en-US', {
+        year: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      }).format(new Date(`${month}-01T00:00:00Z`))
+    : 'Present';
 
 /*
  * Generic function for sorting items by year in descending order

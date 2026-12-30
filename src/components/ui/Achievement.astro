@@ -1,5 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import Disclosure from '@/components/ui/Disclosure.astro';
 
 interface Props {
   entry: CollectionEntry<'achievements'>;
@@ -9,22 +10,16 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<li class="py-0.5">
-  <div class="flex gap-5">
-    <div class="relative min-w-28 shrink-0">
-      <span class="text-muted-foreground text-sm">{entry.data.year}</span>
+<li>
+  <Disclosure>
+    <div slot="summary" class="flex flex-col gap-1">
+      <h3 class="text-headings font-medium">{entry.data.title}</h3>
+      <p class="text-foreground text-sm">
+        {entry.data.year} · {entry.data.issuer}
+      </p>
     </div>
-    <div class="flex flex-col gap-3">
-      <div class="flex flex-col">
-        <span class="text-headings font-medium">{entry.data.title}</span>
-        <span class="text-foreground text-sm">
-          {entry.data.issuer}
-        </span>
-      </div>
-      <div class="prose dark:prose-invert prose-sm">
-        <Content />
-      </div>
+    <div class="prose dark:prose-invert prose-sm max-w-none">
+      <Content />
     </div>
-  </div>
+  </Disclosure>
 </li>
-
