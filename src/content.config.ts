@@ -28,6 +28,7 @@ const pageCollection = defineCollection({
     z.object({
       title: z.string(),
       description: z.string().optional(),
+      intro: z.string().optional(),
       seo: seoSchema(image),
     }),
 });
@@ -48,8 +49,14 @@ const jobCollection = defineCollection({
       title: z.string(),
       company: z.string(),
       location: z.string(),
-      from: z.number(),
-      to: z.number().optional(), // optional if currently working
+      start: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), // YYYY-MM
+      end: z
+        .string()
+        .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+        .optional(), // omit if currently working
+      highlight: z.string().optional(),
+      recognition: z.string().optional(),
+      award: z.string().optional(),
       url: z.string(),
       images: z.array(image()).optional(),
     }),
@@ -79,7 +86,8 @@ const educationCollection = defineCollection({
   loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/education' }),
   schema: z.object({
     title: z.string(),
-    year: z.number(),
+    year: z.number().optional(),
+    order: z.number().optional(),
     institution: z.string(),
     degree: z.string().optional(),
     url: z.string().optional(),
@@ -91,6 +99,7 @@ const languageCollection = defineCollection({
   schema: z.object({
     title: z.string(),
     level: z.string(),
+    order: z.number().optional(),
     certification: z.string().optional(),
     url: z.string().optional(),
   }),
@@ -102,6 +111,12 @@ const postCollection = defineCollection({
     z.object({
       title: z.string(),
       date: z.date(),
+      type: z.enum(['article', 'project']),
+      repository: z.string().url().optional(),
+      // Only for work published externally
+      publication: z
+        .object({ venue: z.string().min(1), url: z.string().url() })
+        .optional(),
       image: image().optional(),
       seo: seoSchema(image),
     }),

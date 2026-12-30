@@ -1,15 +1,16 @@
 ---
 import { getEntry, getCollection, render } from 'astro:content';
+import ProfileHeader from '@/components/ui/ProfileHeader.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/Container.astro';
-import Author from '@/components/ui/Author.astro';
-import { DEFAULT_CONFIGURATION } from '@/lib/constants';
 import WorkExperience from '@/components/ui/WorkExperience.astro';
 import Achievement from '@/components/ui/Achievement.astro';
 import Volunteering from '@/components/ui/Volunteering.astro';
 import Education from '@/components/ui/Education.astro';
 import Language from '@/components/ui/Language.astro';
-import { sortByDateRange, sortByYear } from '@/lib/utils';
+import Disclosure from '@/components/ui/Disclosure.astro';
+import FavoritesEasterEggs from '@/components/ui/FavoritesEasterEggs.astro';
+import { formatMonth, sortByDateRange, sortByYear } from '@/lib/utils';
 
 const entry = await getEntry('pages', 'homepage');
 
@@ -19,134 +20,289 @@ if (!entry) {
 
 const { Content } = await render(entry);
 
-const links = await getCollection('links');
+// Email and LinkedIn lead the contact row
+const linkOrder = ['email', 'linkedin', 'github', 'website'];
+const primaryLinks = ['email', 'linkedin'];
+const links = (await getCollection('links')).sort(
+  (a, b) => linkOrder.indexOf(a.id) - linkOrder.indexOf(b.id),
+);
 
-const jobs = await getCollection('jobs');
-const sortedJobs = sortByDateRange(jobs);
+// Group consecutive roles by employer, keeping the newest-first order
+const jobs = sortByDateRange(await getCollection('jobs'));
+const employers: Array<{
+  company: string;
+  roles: typeof jobs;
+  start: string;
+  end?: string;
+}> = [];
+for (const job of jobs) {
+  const prev = employers[employers.length - 1];
+  if (prev && prev.company === job.data.company) {
+    prev.roles.push(job);
+    if (job.data.start < prev.start) prev.start = job.data.start;
+  } else {
+    employers.push({
+      company: job.data.company,
+      roles: [job],
+      start: job.data.start,
+      end: job.data.end,
+    });
+  }
+}
 
-const achievements = await getCollection('achievements');
-const sortedAchievements = sortByYear(achievements);
+const achievements = sortByYear(await getCollection('achievements'));
+const volunteering = sortByYear(await getCollection('volunteering'));
+const education = (await getCollection('education')).sort(
+  (a, b) =>
+    (b.data.year ?? 0) - (a.data.year ?? 0) ||
+    (a.data.order ?? Infinity) - (b.data.order ?? Infinity),
+);
+const languages = (await getCollection('languages')).sort(
+  (a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity),
+);
 
-const volunteering = await getCollection('volunteering');
-const sortedVolunteering = sortByYear(volunteering);
+const interests = [
+  {
+    label: 'Work',
+    items: [
+      'AI Sustainability & Ethics',
+      'Scalable Systems Design',
+      'Startup Growth Strategy',
+      'AI Applications in Gaming',
+      'AI Literacy Advocacy',
+    ],
+  },
+  {
+    label: 'Personal',
+    items: [
+      'Behavioral Science (Habit Building)',
+      'Forests',
+      'Trail Running',
+      'Pet Rabbit Welfare',
+      'East Asian Cultures',
+      'Star Wars',
+    ],
+  },
+];
 
-const education = await getCollection('education');
-const sortedEducation = sortByYear(education);
+const animatedFavorites = new Set([
+  'Snorlax', 'Rayquaza', 'Hanzo Hasashi', 'Reptile', 'Sam Fisher', 'Spartan-117',
+]);
 
-const languages = await getCollection('languages');
+const favorites = [
+  {
+    label: 'Books',
+    items: [
+      'The Art of War',
+      'The Book of Five Rings',
+      'Atomic Habits',
+      'Breakneck',
+    ],
+  },
+  {
+    label: 'Pokémon',
+    items: ['Snorlax', 'Rayquaza'],
+  },
+  {
+    label: 'Legends',
+    items: [
+      'Hanzo Hasashi',
+      'Reptile',
+      'Marcus Fenix',
+      "Altaïr Ibn-La'Ahad",
+      'Darth Revan',
+      'Sam Fisher',
+      'Spartan-117',
+      'Jason Todd',
+      "Ra's al Ghul",
+    ],
+  },
+  {
+    label: 'Teams',
+    items: ["La Vecchia Signora (Fino alla fine, before & after '06)"],
+  },
+];
+
+const internationalExposure = [
+  {
+    country: 'United States',
+    places:
+      'San Francisco (California), Palo Alto (California), Boston (Massachusetts), Atlanta (Georgia)',
+  },
+  {
+    country: 'Costa Rica (citizen)',
+    places: 'Colon (San Jose), San Francisco (Heredia)',
+  },
+  { country: 'Panama', places: 'Panama City' },
+];
+
+const heading = 'text-2xl font-semibold tracking-tight text-headings';
+const section = 'flex flex-col gap-6 border-t border-border pt-8';
 ---
 
 <BaseLayout seo={entry.data.seo}>
-  <Container as="section" class="py-6">
-    <Author {...DEFAULT_CONFIGURATION.author} />
+  <Container as="section" class="pt-6 pb-10">
+    <div class="flex flex-col gap-6">
+      <ProfileHeader />
+      <p class="text-lg leading-relaxed text-foreground">{entry.data.intro}</p>
+      <a
+        href="/spaces/"
+        class="self-start rounded-sm font-medium text-headings underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headings"
+      >
+        my projects at spaces
+      </a>
+      <ul class="flex flex-wrap items-center gap-2">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                class:list={[
+                  'block rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headings',
+                  primaryLinks.includes(link.id)
+                    ? 'bg-headings text-background'
+                    : 'border border-border text-headings',
+                ]}
+                href={link.data.url}
+                title={link.data.name}
+                rel="noopener noreferrer"
+                target={link.id === 'email' ? undefined : '_blank'}
+              >
+                {link.data.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <Disclosure>
+        <span slot="summary" class="font-medium text-headings">
+          More about me
+        </span>
+        <div class="prose dark:prose-invert max-w-none">
+          <Content />
+        </div>
+      </Disclosure>
+    </div>
   </Container>
 
   <Container as="section" class="py-6">
-    <div class="flex flex-col gap-6">
-      <div class="flex items-center">
-        <span class="text-headings">About</span>
-      </div>
-      <div class="prose dark:prose-invert">
-        <Content />
-      </div>
+    <div class={section}>
+      <h2 class={heading}>Experience</h2>
+      {
+        employers.map(({ company, roles, start, end }) => (
+          <div class="flex flex-col gap-4">
+            <div>
+              <h3 class="text-lg font-semibold text-headings">{company}</h3>
+              <p class="text-sm text-foreground">
+                {formatMonth(start)} to {formatMonth(end)}
+              </p>
+            </div>
+            <ul class="flex flex-col gap-5 border-l border-border pl-4 sm:pl-6">
+              {roles.map((job) => (
+                <WorkExperience entry={job} />
+              ))}
+            </ul>
+          </div>
+        ))
+      }
     </div>
   </Container>
-  {
-    links.length > 0 && (
-      <Container as="section" class="py-8">
-        <div class="flex flex-col gap-5">
-          <span class="text-headings">Contact</span>
-          <ul class="flex flex-col gap-3">
-            {links.map((link) => (
-              <li class="py-0.5">
-                <div class="flex items-center gap-5">
-                  <span class="min-w-28 text-muted-foreground">
-                    {link.data.label}
-                  </span>
-                  <a
-                    class="text-headings font-medium"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    href={link.data.url}
-                  >
-                    {link.data.name}
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
+
+  <Container as="section" class="py-6">
+    <div class={section}>
+      <h2 class={heading}>Achievements</h2>
+      <ul class="flex flex-col gap-5">
+        {achievements.map((achievement) => <Achievement entry={achievement} />)}
+      </ul>
+    </div>
+  </Container>
+
+  <Container as="section" class="py-6">
+    <div class={section}>
+      <h2 class={heading}>Education</h2>
+      <ul class="flex flex-col gap-5">
+        {education.map((edu) => <Education entry={edu} />)}
+      </ul>
+    </div>
+  </Container>
+
+  <Container as="section" class="py-6">
+    <div class={section}>
+      <h2 class={heading}>Volunteering</h2>
+      <ul class="flex flex-col gap-5">
+        {volunteering.map((volunteer) => <Volunteering entry={volunteer} />)}
+      </ul>
+    </div>
+  </Container>
+
+  <Container as="section" class="py-6">
+    <div class={section}>
+      <h2 class={heading}>Languages</h2>
+      <ul class="flex flex-col gap-3">
+        {languages.map((language) => <Language entry={language} />)}
+      </ul>
+    </div>
+  </Container>
+
+  <Container as="section" class="py-6">
+    <div class={section}>
+      <h2 class={heading}>Interests</h2>
+      <dl class="flex flex-col gap-4 text-sm">
+        {
+          interests.map(({ label, items }) => (
+            <div class="flex flex-col gap-1 sm:flex-row sm:gap-4">
+              <dt class="w-24 shrink-0 font-medium text-headings">{label}</dt>
+              <dd class="text-foreground">{items.join(', ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <Disclosure>
+        <div slot="summary" class="flex flex-col gap-0.5">
+          <span class="font-medium text-headings">More favorites</span>
+          <span class="text-sm text-foreground">
+            Books, Pokémon, legends, and teams
+          </span>
         </div>
-      </Container>
-    )
-  }
-  {
-    sortedJobs.length > 0 && (
-      <Container as="section" class="py-6">
-        <div class="flex flex-col gap-5">
-          <span class="text-headings">Work Experience</span>
-          <ul class="flex flex-col gap-8">
-            {sortedJobs.map((job) => (
-              <WorkExperience entry={job} />
-            ))}
-          </ul>
-        </div>
-      </Container>
-    )
-  }
-  {
-    achievements.length > 0 && (
-      <Container as="section" class="py-6">
-        <div class="flex flex-col gap-5">
-          <span class="text-headings">Achievements</span>
-          <ul class="flex flex-col gap-8">
-            {sortedAchievements.map((achievement) => (
-              <Achievement entry={achievement} />
-            ))}
-          </ul>
-        </div>
-      </Container>
-    )
-  }
-  {
-    volunteering.length > 0 && (
-      <Container as="section" class="py-6">
-        <div class="flex flex-col gap-5">
-          <span class="text-headings">Volunteering</span>
-          <ul class="flex flex-col gap-8">
-            {sortedVolunteering.map((volunteer) => (
-              <Volunteering entry={volunteer} />
-            ))}
-          </ul>
-        </div>
-      </Container>
-    )
-  }
-  {
-    education.length > 0 && (
-      <Container as="section" class="py-6">
-        <div class="flex flex-col gap-5">
-          <span class="text-headings">Education</span>
-          <ul class="flex flex-col gap-8">
-            {sortedEducation.map((edu) => (
-              <Education entry={edu} />
-            ))}
-          </ul>
-        </div>
-      </Container>
-    )
-  }
-  {
-    languages.length > 0 && (
-      <Container as="section" class="py-6">
-        <div class="flex flex-col gap-5">
-          <span class="text-headings">Languages</span>
-          <ul class="flex flex-col gap-8">
-            {languages.map((language) => (
-              <Language entry={language} />
-            ))}
-          </ul>
-        </div>
-      </Container>
-    )
-  }
+        <dl class="flex flex-col gap-4 text-sm">
+          {
+            favorites.map(({ label, items }) => (
+              <div class="flex flex-col gap-1 sm:flex-row sm:gap-4">
+                <dt class="w-24 shrink-0 font-medium text-headings">{label}</dt>
+                <dd class="text-foreground">
+                  {label === 'Pokémon' || label === 'Legends'
+                    ? items.map((item, index) => (
+                        <Fragment>
+                          <span class="whitespace-nowrap">
+                            {animatedFavorites.has(item) ? (
+                              <button type="button" data-egg={item} class="cursor-default rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headings">{item}</button>
+                            ) : item}{index < items.length - 1 && ','}
+                          </span>{' '}
+                        </Fragment>
+                      ))
+                    : items.join(', ')}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </Disclosure>
+    </div>
+  </Container>
+
+  <Container as="section" class="py-6">
+    <div class={section}>
+      <h2 class={heading}>International Exposure</h2>
+      <dl class="flex flex-col gap-3 text-sm">
+        {
+          internationalExposure.map(({ country, places }) => (
+            <div class="flex flex-col gap-1 sm:flex-row sm:gap-4">
+              <dt class="w-40 shrink-0 font-medium text-headings">{country}</dt>
+              <dd class="text-foreground">{places}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </Container>
+  <FavoritesEasterEggs />
 </BaseLayout>

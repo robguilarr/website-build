@@ -18,7 +18,9 @@ const katexOptions = {
 export default defineConfig({
   site: 'https://www.robguilar.com',
   output: 'static',
-  adapter: netlify(),
+  // The adapter's dev emulation serves project source files unprocessed, which
+  // breaks component scripts locally. Use it for builds only.
+  adapter: process.argv.includes('dev') ? undefined : netlify(),
   markdown: {
     remarkPlugins: [remarkReadingTime],
     shikiConfig: {

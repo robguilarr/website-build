@@ -1,27 +1,147 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
-import Author from '@/components/ui/Author.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import ProfileHeader from '@/components/ui/ProfileHeader.astro';
 import Container from '@/components/Container.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { DEFAULT_CONFIGURATION } from '@/lib/constants';
-import PostPreview from '@/components/ui/PostPreview.astro';
-import { sortByDate } from '@/lib/utils';
+import { formatDate, sortByDate } from '@/lib/utils';
 
 const entry = await getEntry('pages', 'spaces');
-const posts = await getCollection('posts');
-const sortedPosts = sortByDate(posts);
+const posts = sortByDate(await getCollection('posts'));
+const items = await Promise.all(
+  posts.map(async (post) => ({
+    post,
+    minutesRead: (await render(post)).remarkPluginFrontmatter.minutesRead,
+    kinds: [post.data.type, ...(post.data.publication ? ['publication'] : [])],
+  })),
+);
+
+const typeLabels = { article: 'Article', project: 'Project' };
+
+// Categories without entries are left out, so no filter is ever empty
+const filters = [
+  { value: 'all', label: 'All', count: items.length },
+  ...[
+    { value: 'article', label: 'Articles' },
+    { value: 'project', label: 'Projects' },
+    { value: 'publication', label: 'Publications' },
+  ].map((filter) => ({
+    ...filter,
+    count: items.filter((item) => item.kinds.includes(filter.value)).length,
+  })),
+].filter((filter) => filter.count > 0);
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headings';
 ---
 
 <BaseLayout seo={entry.data.seo}>
-  <Container as='section' class='py-6'>
-    <Author {...DEFAULT_CONFIGURATION.author} />
+  <Container as="section" class="py-6">
+    <ProfileHeader />
   </Container>
-  <Container as='section' class='py-6'>
+  <Container as="section" class="py-6">
     <div class="flex flex-col gap-6">
-      <span class="text-headings">Retention Gate</span>
-      <ul class="flex flex-col gap-3">
-        {sortedPosts.map((post) => <PostPreview entry={post} />)}
+      <h2 class="text-xl font-semibold text-headings">Retention Gate</h2>
+
+      {/* Shown by the script, so without JavaScript only the full list appears */}
+      <div role="group" aria-label="Filter by type" data-filters hidden>
+        <div class="flex flex-wrap gap-2">
+          {
+            filters.map(({ value, label, count }) => (
+              <button
+                type="button"
+                data-filter={value}
+                aria-pressed={value === 'all' ? 'true' : 'false'}
+                class:list={[
+                  'cursor-pointer rounded-full border border-border px-4 py-1.5 text-sm font-medium text-headings',
+                  'aria-pressed:border-headings aria-pressed:bg-headings aria-pressed:text-background',
+                  focusRing,
+                ]}
+              >
+                {label} ({count})
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <ul class="flex flex-col gap-6">
+        {
+          items.map(({ post, minutesRead, kinds }) => (
+            <li class="flex flex-col gap-1" data-kinds={kinds.join(' ')}>
+              <a
+                href={`/spaces/${post.id}/`}
+                class:list={[
+                  'rounded-sm font-medium text-headings hover:underline',
+                  focusRing,
+                ]}
+              >
+                {post.data.title}
+              </a>
+              <p class="text-sm text-foreground">
+                {typeLabels[post.data.type]} ·{' '}
+                <time datetime={post.data.date.toISOString().slice(0, 10)}>
+                  {formatDate(post.data.date)}
+                </time>{' '}
+                · {minutesRead}
+              </p>
+              {(post.data.repository || post.data.publication) && (
+                <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                  {post.data.publication && (
+                    <a
+                      href={post.data.publication.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['rounded-sm text-headings underline', focusRing]}
+                    >
+                      Published in {post.data.publication.venue}
+                    </a>
+                  )}
+                  {post.data.repository && (
+                    <a
+                      href={post.data.repository}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`View code for ${post.data.title} on GitHub (opens in a new tab)`}
+                      class:list={[
+                        'inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 font-medium text-headings sm:min-h-9',
+                        'hover:border-headings hover:bg-muted-foreground/15 active:bg-muted-foreground/25 motion-safe:transition-colors',
+                        focusRing,
+                      ]}
+                    >
+                      <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 16 16" fill="currentColor">
+                        <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                      </svg>
+                      View code
+                    </a>
+                  )}
+                </p>
+              )}
+            </li>
+          ))
+        }
       </ul>
     </div>
   </Container>
 </BaseLayout>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-filters]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-kinds]');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter!;
+      buttons.forEach((other) =>
+        other.setAttribute('aria-pressed', String(other === button)),
+      );
+      rows.forEach((row) => {
+        // The row's flex class would override the hidden attribute
+        const match = filter === 'all' || row.dataset.kinds!.split(' ').includes(filter);
+        row.classList.toggle('hidden', !match);
+      });
+    });
+  });
+
+  if (group) group.hidden = false;
+</script>

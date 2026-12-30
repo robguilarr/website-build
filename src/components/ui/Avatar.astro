@@ -1,26 +1,27 @@
 ---
 import { Image } from 'astro:assets';
-import { getImage } from 'astro:assets';
-import { DEFAULT_CONFIGURATION } from '@/lib/constants'
+import { DEFAULT_CONFIGURATION } from '@/lib/constants';
 
 interface Props {
+  src?: ImageMetadata;
+  alt?: string;
+  size?: number;
   class?: string;
 }
-const { class: className } = Astro.props;
 
-const image = await getImage({ src: DEFAULT_CONFIGURATION.author.avatar, format: 'avif'});
+const { author } = DEFAULT_CONFIGURATION;
+const { src = author.avatar, alt = author.name, size = 48, class: className } = Astro.props;
 ---
 
-<div class:list={[
-  'relative rounded-full shrink-0 overflow-hidden w-12 h-12',
-  className,
-]}>
-  <Image
-    loading="eager"
-    src={image.src}
-    alt={DEFAULT_CONFIGURATION.author.name}
-    width={52}
-    height={52}
-    class="object-cover"
-  />
-</div>
+<Image
+  loading="eager"
+  src={src}
+  alt={alt}
+  width={size}
+  height={size}
+  fit="cover"
+  densities={[1, 2, 3]}
+  format="avif"
+  quality={70}
+  class:list={['shrink-0 rounded-full', className]}
+/>

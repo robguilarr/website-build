@@ -28,7 +28,7 @@ export const DEFAULT_CONFIGURATION: DefaultConfigurationType = {
   author: {
     avatar,
     name: 'Roberto Aguilar',
-    headline: 'Growth Through AI & Agentic Systems',
+    headline: 'Lead Data Scientist, Growth Through AI',
     username: '@robguilar',
     pronouns: 'He/Him',
   },

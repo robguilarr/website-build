@@ -1,0 +1,19 @@
+---
+import Avatar from '@/components/ui/Avatar.astro';
+import { DEFAULT_CONFIGURATION } from '@/lib/constants';
+
+const { author } = DEFAULT_CONFIGURATION;
+---
+
+<header class="flex flex-col gap-6">
+  <Avatar size={112} />
+  <div class="flex flex-col gap-2">
+    <h1 class="text-[2rem] sm:text-[2.625rem] leading-tight font-semibold tracking-tight text-headings">
+      {author.name}
+    </h1>
+    <p class="text-lg text-headings">Lead Data Scientist at McKinsey & Company</p>
+    <p class="text-sm text-foreground">
+      {[author.username, author.pronouns].filter(Boolean).join(' · ')}
+    </p>
+  </div>
+</header>

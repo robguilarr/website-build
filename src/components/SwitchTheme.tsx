@@ -9,10 +9,8 @@ export default function SwitchTheme() {
   const [theme, setTheme] = useState<string | null>(null);
 
   useEffect(() => {
-    // Get the initial theme from localStorage or system preference
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initialTheme = savedTheme || (systemPrefersDark ? DARK_THEME : LIGHT_THEME);
+    // Light by default, unless the visitor saved a choice
+    const initialTheme = localStorage.getItem(THEME_KEY) || LIGHT_THEME;
     
     // Apply the theme
     if (initialTheme === DARK_THEME) {
