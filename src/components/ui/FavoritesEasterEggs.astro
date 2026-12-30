@@ -13,7 +13,7 @@
   }
 
   document.querySelectorAll<HTMLButtonElement>('button[data-egg]').forEach((button) => {
-    button.addEventListener('click', async () => {
+    async function showSprite() {
       const request = ++latest;
       window.clearTimeout(timer);
       clear();
@@ -26,6 +26,17 @@
       const effect = play(sprite, button, stage);
       announcement.textContent = effect.description;
       timer = window.setTimeout(clear, effect.duration);
+    }
+
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'touch') showSprite();
+    });
+
+    // Preserve keyboard activation and taps without replaying on mouse clicks.
+    button.addEventListener('click', (event) => {
+      if (event.detail === 0 || ('pointerType' in event && event.pointerType === 'touch')) {
+        showSprite();
+      }
     });
   });
 </script>

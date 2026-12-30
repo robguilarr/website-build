@@ -30,6 +30,7 @@ export const DEFAULT_CONFIGURATION: DefaultConfigurationType = {
     name: 'Roberto Aguilar',
     headline: 'Lead Data Scientist, Growth Through AI',
     username: '@robguilar',
+    location: 'San Jose, Costa Rica',
     pronouns: 'He/Him',
   },
   seo: {

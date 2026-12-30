@@ -5,9 +5,10 @@ import { formatMonth } from '@/lib/utils';
 
 interface Props {
   entry: CollectionEntry<'jobs'>;
+  showDates?: boolean;
 }
 
-const { entry } = Astro.props;
+const { entry, showDates = true } = Astro.props;
 const { Content } = await render(entry);
 const { title, start, end, highlight, recognition, award } = entry.data;
 
@@ -23,11 +24,14 @@ const images = entry.data.images
   <Disclosure>
     <div slot="summary" class="flex flex-col gap-1">
       <h4 class="text-headings font-medium">{title}</h4>
-      <p class="text-foreground text-sm">
-        <time datetime={start}>{formatMonth(start)}</time> to {
-          end ? <time datetime={end}>{formatMonth(end)}</time> : 'Present'
-        }
-      </p>
+      {
+        showDates && (
+          <p class="text-foreground text-sm">
+            <time datetime={start}>{formatMonth(start)}</time> to{' '}
+            {end ? <time datetime={end}>{formatMonth(end)}</time> : 'Present'}
+          </p>
+        )
+      }
       {
         (recognition || award) && (
           <div class="mt-1 flex flex-wrap items-center gap-2">

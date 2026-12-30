@@ -86,7 +86,7 @@ const interests = [
 ];
 
 const animatedFavorites = new Set([
-  'Snorlax', 'Rayquaza', 'Hanzo Hasashi', 'Reptile', 'Sam Fisher', 'Spartan-117',
+  'Snorlax', 'Rayquaza', 'Hanzo Hasashi', 'Sam Fisher', 'Spartan-117',
 ]);
 
 const favorites = [
@@ -104,10 +104,9 @@ const favorites = [
     items: ['Snorlax', 'Rayquaza'],
   },
   {
-    label: 'Legends',
+    label: 'Paragons',
     items: [
       'Hanzo Hasashi',
-      'Reptile',
       'Marcus Fenix',
       "Altaïr Ibn-La'Ahad",
       'Darth Revan',
@@ -118,7 +117,7 @@ const favorites = [
     ],
   },
   {
-    label: 'Teams',
+    label: 'Maglia',
     items: ["La Vecchia Signora (Fino alla fine, before & after '06)"],
   },
 ];
@@ -141,16 +140,19 @@ const section = 'flex flex-col gap-6 border-t border-border pt-8';
 ---
 
 <BaseLayout seo={entry.data.seo}>
-  <Container as="section" class="pt-6 pb-10">
+  <Container as="section" class="pt-6">
     <div class="flex flex-col gap-6">
       <ProfileHeader />
-      <p class="text-lg leading-relaxed text-foreground">{entry.data.intro}</p>
-      <a
-        href="/spaces/"
-        class="self-start rounded-sm font-medium text-headings underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headings"
-      >
-        my projects at spaces
-      </a>
+      <div class="flex flex-col gap-1">
+        <p class="text-lg leading-relaxed text-foreground">{entry.data.intro}</p>
+        <Disclosure compact>
+          <span slot="summary" class="group-open/d:hidden">About my basic principles</span>
+          <span slot="summary" class="hidden group-open/d:inline">Show less</span>
+          <div class="prose dark:prose-invert max-w-none pt-3">
+            <Content />
+          </div>
+        </Disclosure>
+      </div>
       <ul class="flex flex-wrap items-center gap-2">
         {
           links.map((link) => (
@@ -173,14 +175,26 @@ const section = 'flex flex-col gap-6 border-t border-border pt-8';
           ))
         }
       </ul>
-      <Disclosure>
-        <span slot="summary" class="font-medium text-headings">
-          More about me
+      <a
+        href="/spaces/"
+        class="group flex flex-col items-start gap-1 self-start rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-headings"
+      >
+        <span class="inline-flex items-center gap-1.5 font-medium text-headings underline-offset-4 group-hover:underline">
+          My Publications at Spaces
+          <svg
+            aria-hidden="true"
+            class="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 12h16m-7-7 7 7-7 7" />
+          </svg>
         </span>
-        <div class="prose dark:prose-invert max-w-none">
-          <Content />
-        </div>
-      </Disclosure>
+      </a>
     </div>
   </Container>
 
@@ -193,12 +207,14 @@ const section = 'flex flex-col gap-6 border-t border-border pt-8';
             <div>
               <h3 class="text-lg font-semibold text-headings">{company}</h3>
               <p class="text-sm text-foreground">
-                {formatMonth(start)} to {formatMonth(end)}
+                {formatMonth(start)} to {formatMonth(end)} · {
+                  roles[0].data.location
+                }
               </p>
             </div>
             <ul class="flex flex-col gap-5 border-l border-border pl-4 sm:pl-6">
               {roles.map((job) => (
-                <WorkExperience entry={job} />
+                <WorkExperience entry={job} showDates={roles.length > 1} />
               ))}
             </ul>
           </div>
@@ -260,7 +276,7 @@ const section = 'flex flex-col gap-6 border-t border-border pt-8';
         <div slot="summary" class="flex flex-col gap-0.5">
           <span class="font-medium text-headings">More favorites</span>
           <span class="text-sm text-foreground">
-            Books, Pokémon, legends, and teams
+            Books, Pokémon, paragons, and maglia
           </span>
         </div>
         <dl class="flex flex-col gap-4 text-sm">
@@ -269,7 +285,7 @@ const section = 'flex flex-col gap-6 border-t border-border pt-8';
               <div class="flex flex-col gap-1 sm:flex-row sm:gap-4">
                 <dt class="w-24 shrink-0 font-medium text-headings">{label}</dt>
                 <dd class="text-foreground">
-                  {label === 'Pokémon' || label === 'Legends'
+                  {label === 'Pokémon' || label === 'Paragons'
                     ? items.map((item, index) => (
                         <Fragment>
                           <span class="whitespace-nowrap">

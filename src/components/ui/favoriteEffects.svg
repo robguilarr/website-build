@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <!-- Each sprite is self-contained. The chain uses viewport pixels instead of scaling its links. -->
-  <svg id="chain" data-name="Hanzo Hasashi" width="176" height="52">
-    <title>Get over here! A steel chain shoots across the screen and snaps back.</title>
+  <svg id="chain" data-name="Hanzo Hasashi" width="327" height="135">
+    <title>Get over here! Hanzo throws his chain and Reptile vanishes on contact.</title>
     <defs>
       <linearGradient id="steel" x2="0" y2="1">
         <stop stop-color="#23252b"/>
@@ -10,26 +10,37 @@
         <stop offset=".72" stop-color="#30303a"/>
         <stop offset="1" stop-color="#be8250"/>
       </linearGradient>
-      <pattern id="link" width="24" height="12" patternUnits="userSpaceOnUse">
+      <pattern id="link" width="7.2" height="3.6" viewBox="0 0 24 12" patternUnits="userSpaceOnUse">
         <rect x="4" y="2" width="16" height="8" rx="4" stroke="#211816" stroke-width="3.7" fill="none"/>
         <rect x="4" y="2" width="16" height="8" rx="4" stroke="url(#steel)" stroke-width="2.6" fill="none"/>
         <path d="M0 4h7l2 2-2 2H0m24 0h-7l-2-2 2-2h7" fill="url(#steel)"/>
       </pattern>
     </defs>
-    <g class="links">
-      <rect width="100%" height="12" fill="url(#link)" transform="translate(-45 30)"/>
-      <svg x="100%" y="36" style="overflow:visible">
-        <path d="M-52-4h16l-5-7L0 0l-41 11 5-7h-16Z" fill="url(#steel)" stroke="#32261c"/>
-        <path d="M-36-1-4 0l-34 8 7-6h-5Z" fill="#59453c"/>
-        <path d="M-41-10-3 0l-32-3Z" fill="#fff2c9"/>
-        <path d="M-51-5h12V5h-12Z" fill="#9c4020"/>
-        <path d="M-51 4l3-8m1 8 3-8m1 8 3-8" stroke="#ffb844" stroke-width="2"/>
-        <path class="sparks" d="M-13-6-34-17-17-6M-22 9-37 15-26 9M-49-9-83-13-53-7M-58 8-96 13-70 8" fill="#ffad27"/>
-      </svg>
-    </g>
-    <text x="50%" y="17" text-anchor="middle" fill="#ffd56a" stroke="#351703" stroke-width="2.6"
-      paint-order="stroke" font-family="system-ui,sans-serif" font-size="13" font-weight="900"
-      font-style="italic" letter-spacing=".6">GET OVER HERE!</text>
+    <!-- Clip the returning spear at the palm, behind the fingers. -->
+    <svg class="cast" x="103" width="179" height="56" style="overflow:hidden">
+      <g class="links">
+        <rect width="100%" height="3.6" fill="url(#link)" transform="translate(-13.5 34.2)"/>
+        <svg x="100%" y="36" style="overflow:visible">
+          <g transform="scale(.3)">
+            <path d="M-52-4h16l-5-7L0 0l-41 11 5-7h-16Z" fill="url(#steel)" stroke="#32261c"/>
+            <path d="M-36-1-4 0l-34 8 7-6h-5Z" fill="#59453c"/>
+            <path d="M-41-10-3 0l-32-3Z" fill="#fff2c9"/>
+            <path d="M-51-5h12V5h-12Z" fill="#9c4020"/>
+            <path d="M-51 4l3-8m1 8 3-8m1 8 3-8" stroke="#ffb844" stroke-width="2"/>
+            <path class="sparks" d="M-13-6-34-17-17-6M-22 9-37 15-26 9M-49-9-83-13-53-7M-58 8-96 13-70 8" fill="#ffad27"/>
+          </g>
+        </svg>
+      </g>
+      <text x="50%" y="17" text-anchor="middle" fill="#ffd56a" stroke="#351703" stroke-width="2.6"
+        paint-order="stroke" font-family="system-ui,sans-serif" font-size="13" font-weight="900"
+        font-style="italic" letter-spacing=".6">GET OVER HERE!</text>
+    </svg>
+    <svg y="10" width="120" height="125" style="overflow:hidden">
+      <image href="/img/favorites/hanzo-spear.webp" width="120" height="6875"/>
+    </svg>
+    <svg class="opponent" x="271" y="1" width="56" height="128" viewBox="0 0 68 155" style="overflow:hidden">
+      <image href="/img/favorites/reptile-victory.png" width="272" height="155"/>
+    </svg>
   </svg>
 
   <svg id="sleep" data-name="Snorlax" width="84" height="76">
@@ -43,13 +54,8 @@
     <image href="/img/favorites/rayquaza-back.png" width="96" height="96" style="image-rendering:pixelated"/>
   </svg>
 
-  <svg id="victory" data-name="Reptile" width="34" height="78" style="overflow:hidden">
-    <title>Reptile strikes a victory pose.</title>
-    <image href="/img/favorites/reptile-victory.png" width="136" height="77.5"/>
-  </svg>
-
-  <svg id="lights" data-name="Sam Fisher" width="74" height="40" viewBox="0 0 74 40">
-    <title>Three night vision lenses power up. Chaos Theory.</title>
+  <svg id="lights" data-name="Sam Fisher" width="60" height="54" viewBox="0 0 60 54">
+    <title>Three green night vision lenses light up in a triangle.</title>
     <defs>
       <radialGradient id="phosphor">
         <stop stop-color="white"/><stop offset=".22" stop-color="#77ff91"/>
@@ -61,10 +67,10 @@
       </radialGradient>
     </defs>
     <g fill="url(#phosphor)">
-      <circle cx="17" cy="20" r="9"/><circle cx="37" cy="20" r="9"/><circle cx="57" cy="20" r="9"/>
+      <circle cx="30" cy="17" r="9"/><circle cx="18" cy="37" r="9"/><circle cx="42" cy="37" r="9"/>
     </g>
     <g class="glint" fill="url(#halo)">
-      <circle cx="17" cy="20" r="17"/><circle cx="37" cy="20" r="17"/><circle cx="57" cy="20" r="17"/>
+      <circle cx="30" cy="17" r="17"/><circle cx="18" cy="37" r="17"/><circle cx="42" cy="37" r="17"/>
     </g>
   </svg>
 

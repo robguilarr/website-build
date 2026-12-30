@@ -1,17 +1,30 @@
 ---
 // Native expandable row: works with keyboard and without JavaScript.
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 ---
 
-<details class="group/d">
+<details class:list={['group/d', { compact }]}>
   <summary
-    class="flex cursor-pointer list-none items-start justify-between gap-4 rounded-md py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-headings [&::-webkit-details-marker]:hidden"
+    class:list={[
+      'flex cursor-pointer list-none rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-headings [&::-webkit-details-marker]:hidden',
+      compact
+        ? 'w-fit items-center gap-1.5 py-2 font-medium text-headings underline-offset-4 hover:underline'
+        : 'items-start justify-between gap-4 py-1',
+    ]}
   >
-    <div class="min-w-0 flex-1">
+    <div class:list={['min-w-0', { 'flex-1': !compact }]}>
       <slot name="summary" />
     </div>
     <svg
       aria-hidden="true"
-      class="mt-1 size-4 shrink-0 text-foreground transition-transform group-open/d:rotate-180 motion-reduce:transition-none"
+      class:list={[
+        'size-4 shrink-0 transition-transform group-open/d:rotate-180 motion-reduce:transition-none',
+        compact ? 'duration-250' : 'mt-1 text-foreground',
+      ]}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -22,7 +35,21 @@
       <path d="m6 9 6 6 6-6"></path>
     </svg>
   </summary>
-  <div class="pt-3">
+  <div class:list={[compact ? 'min-h-0 overflow-hidden' : 'pt-3']}>
     <slot />
   </div>
 </details>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .compact::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 250ms ease, content-visibility 250ms allow-discrete;
+    }
+
+    .compact[open]::details-content {
+      grid-template-rows: 1fr;
+    }
+  }
+</style>
